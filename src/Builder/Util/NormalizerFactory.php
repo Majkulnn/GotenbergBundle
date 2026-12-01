@@ -218,7 +218,7 @@ class NormalizerFactory
      */
     private static function openFile(\SplFileInfo $file)
     {
-        $resource = fopen($file->getPathname(), 'rb');
+        $resource = \fopen($file->getPathname(), 'rb');
         if (false === $resource) {
             throw new \RuntimeException(\sprintf('Unable to open file "%s".', $file->getPathname()));
         }
