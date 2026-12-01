@@ -24,6 +24,7 @@ trait ServiceSubscriberCompatibilityTrait
         $services = [];
         $parentClass = \get_parent_class(self::class);
         if (false !== $parentClass) {
+            /** @var class-string $parentClass */
             $parentReflection = new \ReflectionClass($parentClass);
             if ($parentReflection->hasMethod(__FUNCTION__)) {
                 $parentMethod = $parentReflection->getMethod(__FUNCTION__);
