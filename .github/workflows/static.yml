@@ -2,9 +2,9 @@ name: 'Static analysis'
 
 on:
   push:
-    branches: ['main', '1.x']
+    branches: ['main', '1.x', 'support-symfony-5.4-and-6.4']
   pull_request:
-    branches: ['main', '1.x']
+    branches: ['main', '1.x', 'support-symfony-5.4-and-6.4']
 
 permissions:
   contents: 'read'

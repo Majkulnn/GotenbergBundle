@@ -16,5 +16,8 @@ return static function (ContainerConfigurator $container): void {
 
     $container->extension('sensiolabs_gotenberg', [
         'http_client' => 'gotenberg',
+        'request_context' => [
+            'base_uri' => 'https://pdf.example.test',
+        ],
     ]);
 };

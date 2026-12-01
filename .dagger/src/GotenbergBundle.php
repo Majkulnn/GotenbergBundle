@@ -101,13 +101,20 @@ class GotenbergBundle
             $minimumStability = 'stable';
         }
 
-        return $phpContainer
+        $container = $phpContainer
             ->withExec(['composer', 'global', 'config', '--no-plugins', 'allow-plugins.symfony/flex', 'true'])
             ->withExec(['composer', 'global', 'require', 'symfony/flex'])
             ->withEnvVariable('SYMFONY_REQUIRE', $symfonyVersion)
             ->withExec(['composer', 'config', 'minimum-stability', $minimumStability])
             ->withExec(['composer', 'update', '--prefer-dist', '--prefer-stable', '--no-progress'])
         ;
+
+        // AssetMapper was introduced in Symfony 6.3 and cannot be installed in the Symfony 5.4 matrix.
+        if (preg_match('#^\\d+\\.\\d+#', $symfonyVersion, $matches) && version_compare($matches[0], '6.3', '>=')) {
+            $container = $container->withExec(['composer', 'require', '--dev', 'symfony/asset-mapper', '--no-progress']);
+        }
+
+        return $container;
     }
 
     /**

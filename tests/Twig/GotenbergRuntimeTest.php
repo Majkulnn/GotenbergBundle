@@ -65,6 +65,10 @@ class GotenbergRuntimeTest extends TestCase
 
     public function testGetAssetUrlWhenAssetMapperRepository(): void
     {
+        if (!class_exists(AssetMapperRepository::class)) {
+            self::markTestSkipped('AssetMapper is only available with Symfony 6.3 and later.');
+        }
+
         $builder = $this->createMock(BuilderAssetInterface::class);
         $builder->expects($this->once())
             ->method('addAsset')

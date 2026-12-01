@@ -4,11 +4,10 @@ namespace Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies;
 
 use Sensiolabs\GotenbergBundle\Formatter\AssetBaseDirFormatter;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
-use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 
 trait AssetBaseDirFormatterAwareTrait
 {
-    use ServiceMethodsSubscriberTrait;
+    use ServiceSubscriberCompatibilityTrait;
 
     #[SubscribedService('asset_base_dir_formatter')]
     protected function getAssetBaseDirFormatter(): AssetBaseDirFormatter
