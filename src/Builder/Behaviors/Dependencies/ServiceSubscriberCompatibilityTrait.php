@@ -22,7 +22,7 @@ trait ServiceSubscriberCompatibilityTrait
     public static function getSubscribedServices(): array
     {
         $services = [];
-        $parentClass = \get_parent_class(self::class);
+        $parentClass = get_parent_class(self::class);
         if (false !== $parentClass) {
             /** @var class-string $parentClass */
             $parentReflection = new \ReflectionClass($parentClass);
