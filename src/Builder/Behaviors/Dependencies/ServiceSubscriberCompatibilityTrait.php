@@ -22,7 +22,7 @@ trait ServiceSubscriberCompatibilityTrait
     public static function getSubscribedServices(): array
     {
         $services = [];
-        $parentClass = get_parent_class(self::class);
+        $parentClass = \get_parent_class(self::class);
         if (false !== $parentClass) {
             $parentReflection = new \ReflectionClass($parentClass);
             if ($parentReflection->hasMethod(__FUNCTION__)) {
@@ -51,12 +51,12 @@ trait ServiceSubscriberCompatibilityTrait
                 || $method->isInternal()
                 || $method->getNumberOfRequiredParameters() > 0
             ) {
-                throw new \LogicException(sprintf('Cannot use "%s" on method "%s::%s()" (only non-static methods without required parameters are supported).', SubscribedService::class, self::class, $method->name));
+                throw new \LogicException(\sprintf('Cannot use "%s" on method "%s::%s()" (only non-static methods without required parameters are supported).', SubscribedService::class, self::class, $method->name));
             }
 
             $returnType = $method->getReturnType();
             if (null === $returnType) {
-                throw new \LogicException(sprintf('Cannot use "%s" on methods without a return type in "%s::%s()".', SubscribedService::class, self::class, $method->name));
+                throw new \LogicException(\sprintf('Cannot use "%s" on methods without a return type in "%s::%s()".', SubscribedService::class, self::class, $method->name));
             }
 
             $serviceType = $returnType instanceof \ReflectionNamedType ? $returnType->getName() : (string) $returnType;
