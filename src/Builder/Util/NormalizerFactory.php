@@ -220,7 +220,7 @@ class NormalizerFactory
     {
         $resource = fopen($file->getPathname(), 'rb');
         if (false === $resource) {
-            throw new \\RuntimeException(\\sprintf('Unable to open file "%s".', $file->getPathname()));
+            throw new \RuntimeException(\sprintf('Unable to open file "%s".', $file->getPathname()));
         }
 
         return $resource;
