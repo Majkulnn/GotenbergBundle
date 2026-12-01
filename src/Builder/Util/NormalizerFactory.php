@@ -218,7 +218,7 @@ class NormalizerFactory
      */
     private static function openFile(\SplFileInfo $file)
     {
-        $resource = \fopen($file->getPathname(), 'rb');
+        $resource = fopen($file->getPathname(), 'r');
         if (false === $resource) {
             throw new \RuntimeException(\sprintf('Unable to open file "%s".', $file->getPathname()));
         }
@@ -366,7 +366,7 @@ class NormalizerFactory
     {
         return static function (string $key, array $assets) use ($type) {
             foreach ($assets as $asset) {
-                yield [$type => new DataPart(new File($asset))];
+                yield [$type => new DataPart(self::openFile($asset), $asset->getFilename())];
             }
         };
     }
