@@ -11,7 +11,6 @@ use Sensiolabs\GotenbergBundle\Exception\JsonEncodingException;
 use Sensiolabs\GotenbergBundle\Version\Version;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\Mime\Part\DataPart;
-use Symfony\Component\Mime\Part\File;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RequestContext;
 
@@ -173,7 +172,7 @@ class NormalizerFactory
             if ($value instanceof RenderedPart) {
                 yield ['files' => new DataPart($value->body, $value->type->value, 'text/html')];
             } else {
-                yield ['files' => new DataPart(new File($value, $key))];
+                yield ['files' => new DataPart(self::openFile($value), $key)];
             }
         };
     }
@@ -212,6 +211,19 @@ class NormalizerFactory
     {
         /** @var \Closure(string, array<string, \SplFileInfo>): list<array{watermark: DataPart}> */
         return self::files('watermark');
+    }
+
+    /**
+     * @return resource
+     */
+    private static function openFile(\SplFileInfo $file)
+    {
+        $resource = fopen($file->getPathname(), 'rb');
+        if (false === $resource) {
+            throw new \\RuntimeException(\\sprintf('Unable to open file "%s".', $file->getPathname()));
+        }
+
+        return $resource;
     }
 
     /**
@@ -299,7 +311,7 @@ class NormalizerFactory
                 }
 
                 if (isset($entry['file'])) {
-                    yield [$prefix => new DataPart(new File($entry['file']))];
+                    yield [$prefix => new DataPart(self::openFile($entry['file']), $entry['file']->getFilename())];
                 }
             }
 
