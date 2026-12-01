@@ -7,6 +7,7 @@ use Sensiolabs\GotenbergBundle\GotenbergInterface;
 use Sensiolabs\GotenbergBundle\SensiolabsGotenbergBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -32,6 +33,7 @@ final class Kernel extends BaseKernel implements CompilerPassInterface
     {
         $builder->loadFromExtension('framework', [
             'test' => true,
+            'secret' => 'gotenberg-bundle-test-secret',
         ]);
         $builder->loadFromExtension('sensiolabs_gotenberg', [
             'http_client' => 'http_client',
@@ -43,6 +45,7 @@ final class Kernel extends BaseKernel implements CompilerPassInterface
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
+        yield new TwigBundle();
         yield new SensiolabsGotenbergBundle();
     }
 

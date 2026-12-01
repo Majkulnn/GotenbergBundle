@@ -3,14 +3,13 @@
 namespace Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies;
 
 use Symfony\Contracts\Service\Attribute\SubscribedService;
-use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 use Twig\Environment;
 
 trait TwigAwareTrait
 {
-    use ServiceMethodsSubscriberTrait;
+    use ServiceSubscriberCompatibilityTrait;
 
-    #[SubscribedService('twig', nullable: true)]
+    #[SubscribedService('twig')]
     protected function getTwig(): Environment
     {
         if (

@@ -4,7 +4,6 @@ namespace Sensiolabs\GotenbergBundle\Twig;
 
 use Sensiolabs\GotenbergBundle\Builder\BuilderAssetInterface;
 use Symfony\Component\Asset\Packages;
-use Symfony\Component\AssetMapper\AssetMapperRepository;
 
 /**
  * @internal
@@ -18,7 +17,7 @@ final class GotenbergRuntime
 
     public function __construct(
         private readonly Packages|null $packages = null,
-        private readonly AssetMapperRepository|null $assetMapperRepository = null,
+        private readonly object|null $assetMapperRepository = null,
     ) {
     }
 
@@ -77,10 +76,10 @@ final class GotenbergRuntime
     private function getVersionedPathIfExist(string $path): string
     {
         $assetRepository = $this->assetMapperRepository;
-        if (null !== $assetRepository) {
+        if (null !== $assetRepository && method_exists($assetRepository, 'find')) {
             $mappedPath = $assetRepository->find($path);
 
-            if (null !== $mappedPath) {
+            if (\is_string($mappedPath)) {
                 return $mappedPath;
             }
         }

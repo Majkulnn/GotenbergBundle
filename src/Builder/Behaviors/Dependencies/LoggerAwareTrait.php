@@ -5,15 +5,14 @@ namespace Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies;
 use Psr\Log\LoggerInterface;
 use Sensiolabs\GotenbergBundle\Version\Version;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
-use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 
 trait LoggerAwareTrait
 {
-    use ServiceMethodsSubscriberTrait;
+    use ServiceSubscriberCompatibilityTrait;
 
     abstract protected function getVersion(): Version;
 
-    #[SubscribedService('logger', nullable: true)]
+    #[SubscribedService('logger')]
     protected function getLogger(): LoggerInterface|null
     {
         if (

@@ -4,13 +4,12 @@ namespace Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
-use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 
 trait UrlGeneratorAwareTrait
 {
-    use ServiceMethodsSubscriberTrait;
+    use ServiceSubscriberCompatibilityTrait;
 
-    #[SubscribedService('router', nullable: true)]
+    #[SubscribedService('router')]
     protected function getUrlGenerator(): UrlGeneratorInterface
     {
         if (

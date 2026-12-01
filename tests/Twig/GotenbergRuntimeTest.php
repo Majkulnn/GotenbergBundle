@@ -9,7 +9,6 @@ use Sensiolabs\GotenbergBundle\Builder\BuilderAssetInterface;
 use Sensiolabs\GotenbergBundle\Twig\GotenbergExtension;
 use Sensiolabs\GotenbergBundle\Twig\GotenbergRuntime;
 use Symfony\Component\Asset\Packages;
-use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
@@ -71,7 +70,7 @@ class GotenbergRuntimeTest extends TestCase
             ->with('/image/result.png')
         ;
 
-        $assetMapperRepository = $this->createMock(AssetMapperRepository::class);
+        $assetMapperRepository = $this->createMock(AssetMapperRepositoryStub::class);
         $assetMapperRepository->expects($this->once())
             ->method('find')
             ->with('image/origin.png')
@@ -149,7 +148,7 @@ class GotenbergRuntimeTest extends TestCase
             ->willReturn('/image/result.png')
         ;
 
-        $assetMapperRepository = $this->createMock(AssetMapperRepository::class);
+        $assetMapperRepository = $this->createMock(AssetMapperRepositoryStub::class);
         $assetMapperRepository->expects($this->once())
             ->method('find')
             ->with('image/origin.png')
@@ -231,5 +230,13 @@ class GotenbergRuntimeTest extends TestCase
         ]));
 
         $this->assertSame($expected, $twig->createTemplate($template)->render([]));
+    }
+}
+
+class AssetMapperRepositoryStub
+{
+    public function find(string $path): string|null
+    {
+        return null;
     }
 }

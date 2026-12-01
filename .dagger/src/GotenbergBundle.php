@@ -92,7 +92,8 @@ class GotenbergBundle
         string $minimumStability = 'stable',
         Container|null $phpContainer = null,
     ): Container {
-        ['php' => $phpVersion, 'symfony' => $symfonyVersion] = $this->resolveVersions($phpVersion, $symfonyVersion);
+        $composerSymfonyConstraint = json_decode($source->file('composer.json')->contents(), associative: true)['require']['symfony/config'];
+        ['php' => $phpVersion, 'symfony' => $symfonyVersion] = $this->resolveVersions($phpVersion, $symfonyVersion, $composerSymfonyConstraint);
 
         $phpContainer ??= $this->phpContainer($source, $phpVersion);
 
@@ -101,13 +102,20 @@ class GotenbergBundle
             $minimumStability = 'stable';
         }
 
-        return $phpContainer
+        $container = $phpContainer
             ->withExec(['composer', 'global', 'config', '--no-plugins', 'allow-plugins.symfony/flex', 'true'])
             ->withExec(['composer', 'global', 'require', 'symfony/flex'])
             ->withEnvVariable('SYMFONY_REQUIRE', $symfonyVersion)
             ->withExec(['composer', 'config', 'minimum-stability', $minimumStability])
             ->withExec(['composer', 'update', '--prefer-dist', '--prefer-stable', '--no-progress'])
         ;
+
+        // AssetMapper was introduced in Symfony 6.3 and cannot be installed in the Symfony 5.4 matrix.
+        if (preg_match('#^\\d+\\.\\d+#', $symfonyVersion, $matches) && version_compare($matches[0], '6.3', '>=')) {
+            $container = $container->withExec(['composer', 'require', '--dev', 'symfony/asset-mapper', '--no-progress']);
+        }
+
+        return $container;
     }
 
     /**
@@ -119,7 +127,7 @@ class GotenbergBundle
     }
 
     /**
-     * Builds the matrix from the maintained Symfony versions (symfony.com) and the PHP versions
+     * Builds the matrix from the Symfony versions allowed by composer.json and the PHP versions
      * between the bundle minimum (composer.json) and the latest active one (php.net).
      *
      * @return list<array{name: string, symfony-version: string, php: string, minimum-stability: string, allow-failure: bool}>
@@ -127,6 +135,7 @@ class GotenbergBundle
     private function getMatrix(Directory $source, bool $lowestPhpOnly = false): array
     {
         $symfony = $this->fetchJson('https://symfony.com/releases.json');
+        $composerSymfonyConstraint = json_decode($source->file('composer.json')->contents(), associative: true)['require']['symfony/config'];
 
         // e.g. ">=8.1" in composer.json and ["8.2", ..., "8.5"] on php.net give 8.1 to 8.5.
         $composerPhpConstraint = json_decode($source->file('composer.json')->contents(), associative: true)['require']['php'];
@@ -143,7 +152,12 @@ class GotenbergBundle
         preg_match('#^\d+\.\d+#', $symfony['symfony_versions']['next'], $nextSymfonyVersion);
 
         $matrix = [];
-        foreach (array_unique([...$symfony['supported_versions'], $nextSymfonyVersion[0]]) as $symfonyVersion) {
+        $supportedSymfonyVersions = array_filter(
+            array_unique([...array_keys($symfony['min_php_requirements']), $nextSymfonyVersion[0]]),
+            static fn (string $version): bool => Semver::satisfies("{$version}.0", $composerSymfonyConstraint),
+        );
+
+        foreach ($supportedSymfonyVersions as $symfonyVersion) {
             $isNext = $nextSymfonyVersion[0] === $symfonyVersion;
             // "8.4.0" -> "8.4"
             preg_match('#^\d+\.\d+#', $symfony['min_php_requirements'][$symfonyVersion], $minPhpVersion);
@@ -193,7 +207,7 @@ class GotenbergBundle
      *
      * @return array{php: string, symfony: string}
      */
-    private function resolveVersions(string|null $phpVersion, string|null $symfonyVersion): array
+    private function resolveVersions(string|null $phpVersion, string|null $symfonyVersion, string $composerSymfonyConstraint): array
     {
         $phpVersion = null !== $phpVersion ? trim($phpVersion) : null;
         $symfonyVersion = null !== $symfonyVersion ? trim($symfonyVersion) : null;
@@ -209,11 +223,12 @@ class GotenbergBundle
             $matchingVersions = $this->filterVersions(array_keys($symfony['min_php_requirements']), $symfonyVersion);
             $symfonyMinorVersion = Semver::rsort($matchingVersions)[0] ?? throw new \InvalidArgumentException("No Symfony version matches '{$symfonyVersion}'.");
         } elseif (null === $phpVersion) {
-            $symfonyMinorVersion = $symfony['latest_stable_version'];
+            $matchingVersions = $this->filterVersions(array_keys($symfony['min_php_requirements']), $composerSymfonyConstraint);
+            $symfonyMinorVersion = Semver::rsort($matchingVersions)[0] ?? throw new \InvalidArgumentException("No Symfony version matches '{$composerSymfonyConstraint}'.");
         } else {
-            // supported_versions is sorted from the lowest to the highest version.
+            // Choose the highest Symfony version allowed by this bundle that supports the given PHP version.
             $versions = array_filter(
-                $symfony['supported_versions'],
+                $this->filterVersions(array_keys($symfony['min_php_requirements']), $composerSymfonyConstraint),
                 static function (string $version) use ($symfony, $phpVersion): bool {
                     // "8.4.0" -> "8.4", as version_compare('8.4', '8.4.0') returns -1.
                     preg_match('#^\d+\.\d+#', $symfony['min_php_requirements'][$version], $matches);
@@ -221,7 +236,7 @@ class GotenbergBundle
                     return version_compare($phpVersion, $matches[0], '>=');
                 },
             );
-            $symfonyMinorVersion = end($versions);
+            $symfonyMinorVersion = Semver::rsort($versions)[0] ?? throw new \InvalidArgumentException("No Symfony version matching '{$composerSymfonyConstraint}' supports PHP {$phpVersion}.");
         }
 
         if (null === $phpVersion) {
@@ -234,7 +249,7 @@ class GotenbergBundle
     }
 
     #[DaggerFunction]
-    #[Doc('Output the test matrix (maintained Symfony versions x supported PHP versions) as JSON.')]
+    #[Doc('Output the test matrix (Symfony versions allowed by composer.json x supported PHP versions) as JSON.')]
     public function matrix(
         #[DefaultPath('.')]
         #[Ignore(

@@ -4,11 +4,10 @@ namespace Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies;
 
 use Sensiolabs\GotenbergBundle\Webhook\WebhookConfigurationRegistryInterface;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
-use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 
 trait WebhookConfigurationRegistryAwareTrait
 {
-    use ServiceMethodsSubscriberTrait;
+    use ServiceSubscriberCompatibilityTrait;
 
     #[SubscribedService('webhook_configuration_registry')]
     protected function getWebhookConfigurationRegistry(): WebhookConfigurationRegistryInterface

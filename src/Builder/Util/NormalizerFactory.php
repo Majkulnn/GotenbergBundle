@@ -11,7 +11,6 @@ use Sensiolabs\GotenbergBundle\Exception\JsonEncodingException;
 use Sensiolabs\GotenbergBundle\Version\Version;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\Mime\Part\DataPart;
-use Symfony\Component\Mime\Part\File;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RequestContext;
 
@@ -173,7 +172,7 @@ class NormalizerFactory
             if ($value instanceof RenderedPart) {
                 yield ['files' => new DataPart($value->body, $value->type->value, 'text/html')];
             } else {
-                yield ['files' => new DataPart(new File($value, $key))];
+                yield ['files' => DataPart::fromPath($value->getPathname(), $key)];
             }
         };
     }
@@ -299,7 +298,7 @@ class NormalizerFactory
                 }
 
                 if (isset($entry['file'])) {
-                    yield [$prefix => new DataPart(new File($entry['file']))];
+                    yield [$prefix => DataPart::fromPath($entry['file']->getPathname(), $entry['file']->getFilename())];
                 }
             }
 
@@ -354,7 +353,7 @@ class NormalizerFactory
     {
         return static function (string $key, array $assets) use ($type) {
             foreach ($assets as $asset) {
-                yield [$type => new DataPart(new File($asset))];
+                yield [$type => DataPart::fromPath($asset->getPathname(), $asset->getFilename())];
             }
         };
     }

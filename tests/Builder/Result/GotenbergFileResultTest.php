@@ -83,13 +83,8 @@ class GotenbergFileResultTest extends TestCase
 
         $streamResponse = $fileResult->stream();
 
-        $headers = $streamResponse->headers->all();
-
-        self::assertArrayHasKey('x-accel-buffering', $headers);
-        self::assertSame('no', $headers['x-accel-buffering'][0]);
-
-        self::assertArrayHasKey('content-disposition', $headers);
-        self::assertSame('attachment; filename=test.pdf', $headers['content-disposition'][0]);
+        self::assertSame('no', $streamResponse->headers->get('x-accel-buffering'));
+        self::assertSame('attachment; filename=test.pdf', $streamResponse->headers->get('content-disposition'));
 
         ob_start();
         $streamResponse->sendContent();

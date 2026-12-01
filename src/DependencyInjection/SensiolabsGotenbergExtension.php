@@ -160,8 +160,9 @@ class SensiolabsGotenbergExtension extends Extension
             ->setConfigurator(new Reference('sensiolabs_gotenberg.builder_configurator'))
         ;
 
-        $container->registerForAutoconfiguration(AbstractBuilder::class);
-
+        $container->registerForAutoconfiguration(AbstractBuilder::class)
+            ->addTag('container.service_subscriber')
+        ;
         // Configurators
         $configValueMapping = [];
         foreach ($defaultConfiguration['default_options'] as $type => $buildersOptions) {
