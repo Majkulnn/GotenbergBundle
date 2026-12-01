@@ -27,8 +27,8 @@ trait RequestAwareTrait
     {
         try {
             return $this->getRequestStack()->getCurrentRequest();
-        } catch (\\LogicException $exception) {
-            throw new \\LogicException(\\sprintf('RequestStack is required to use "%s" method. Try to run "composer require symfony/http-foundation".', __METHOD__), previous: $exception);
+        } catch (\LogicException $exception) {
+            throw new \LogicException(\sprintf('RequestStack is required to use "%s" method. Try to run "composer require symfony/http-foundation".', __METHOD__), previous: $exception);
         }
     }
 }
