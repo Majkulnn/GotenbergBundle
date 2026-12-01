@@ -21,10 +21,18 @@ trait ServiceSubscriberCompatibilityTrait
      */
     public static function getSubscribedServices(): array
     {
+        $services = [];
         $parentClass = get_parent_class(self::class);
-        $services = false !== $parentClass && method_exists($parentClass, __FUNCTION__)
-            ? parent::getSubscribedServices()
-            : [];
+        if (false !== $parentClass) {
+            $parentReflection = new \\ReflectionClass($parentClass);
+            if ($parentReflection->hasMethod(__FUNCTION__)) {
+                $parentMethod = $parentReflection->getMethod(__FUNCTION__);
+                if ($parentMethod->isStatic()) {
+                    /** @var array<string, string> $services */
+                    $services = $parentMethod->invoke(null);
+                }
+            }
+        }
 
         foreach ((new \ReflectionClass(self::class))->getMethods() as $method) {
             if (self::class !== $method->getDeclaringClass()->getName()) {
@@ -61,7 +69,7 @@ trait ServiceSubscriberCompatibilityTrait
     }
 
     #[Required]
-    public function setContainer(ContainerInterface $container): ?ContainerInterface
+    public function setContainer(ContainerInterface $container): ContainerInterface|null
     {
         $this->container = $container;
 
