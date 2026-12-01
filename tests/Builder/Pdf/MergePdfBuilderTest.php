@@ -192,8 +192,8 @@ final class MergePdfBuilderTest extends GotenbergBuilderTestCase
     {
         $actual = [];
         foreach ($this->client->getBody() as $part) {
-            if ($part instanceof DataPart && 'files' === $part->getName()) {
-                $actual[] = $part->getFilename();
+            if ($part instanceof DataPart && 'files' === $this->getFormDataName($part)) {
+                $actual[] = $this->getFormDataFilename($part);
             }
         }
 

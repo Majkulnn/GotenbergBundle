@@ -135,7 +135,7 @@ abstract class AbstractBuilder implements BuilderAsyncInterface, BuilderFileInte
     }
 
     #[SubscribedService('sensiolabs_gotenberg.version_fetcher')]
-    private function getVersionFetcher(): VersionFetcherInterface
+    protected function getVersionFetcher(): VersionFetcherInterface
     {
         return $this->container->get('sensiolabs_gotenberg.version_fetcher');
     }

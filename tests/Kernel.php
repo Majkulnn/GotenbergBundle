@@ -33,6 +33,7 @@ final class Kernel extends BaseKernel implements CompilerPassInterface
     {
         $builder->loadFromExtension('framework', [
             'test' => true,
+            'secret' => 'gotenberg-bundle-test-secret',
         ]);
         $builder->loadFromExtension('sensiolabs_gotenberg', [
             'http_client' => 'http_client',

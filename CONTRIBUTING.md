@@ -43,6 +43,20 @@ $ cd GotenbergBundle
 $ composer install
 ```
 
+### With Docker
+
+The Docker environment uses PHP 8.2 and resolves Symfony dependencies for Symfony 5.4.
+Docker Compose and Make are required.
+
+```shell
+$ make build
+$ make install
+$ make test
+```
+
+Use `make phpstan`, `make cs-fix`, and `make docs` for the other project checks and documentation generation.
+Run `make up` to keep the container available for `make shell`, then use `make down` when finished.
+
 ## Testing
 
 Ensure your changes work as expected by running the test suite:

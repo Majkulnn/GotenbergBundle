@@ -160,19 +160,9 @@ class SensiolabsGotenbergExtension extends Extension
             ->setConfigurator(new Reference('sensiolabs_gotenberg.builder_configurator'))
         ;
 
-        $abstractBuilderAutoconfiguration = $container->registerForAutoconfiguration(AbstractBuilder::class);
-        if (null !== $baseUri) {
-            $requestContextSubscriber = [
-                'key' => '.sensiolabs_gotenberg.request_context',
-                'id' => '.sensiolabs_gotenberg.request_context',
-            ];
-
-            $abstractBuilderAutoconfiguration->addTag('container.service_subscriber', $requestContextSubscriber);
-            $container->getDefinition('.sensiolabs_gotenberg.abstract_builder')
-                ->addTag('container.service_subscriber', $requestContextSubscriber)
-            ;
-        }
-
+        $container->registerForAutoconfiguration(AbstractBuilder::class)
+            ->addTag('container.service_subscriber')
+        ;
         // Configurators
         $configValueMapping = [];
         foreach ($defaultConfiguration['default_options'] as $type => $buildersOptions) {

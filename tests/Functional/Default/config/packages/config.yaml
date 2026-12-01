@@ -1,0 +1,12 @@
+framework:
+  test: true
+  secret: 'gotenberg-bundle-test-secret'
+  http_client:
+    scoped_clients:
+      gotenberg:
+        base_uri: 'http://localhost:9000'
+
+sensiolabs_gotenberg:
+  http_client: gotenberg
+  request_context:
+    base_uri: 'https://pdf.example.test'

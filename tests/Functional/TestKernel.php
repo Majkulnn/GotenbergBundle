@@ -5,6 +5,7 @@ namespace Sensiolabs\GotenbergBundle\Tests\Functional;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
@@ -14,7 +15,7 @@ use Symfony\Component\HttpKernel\Kernel as BaseKernel;
  *
  * @see https://github.com/symfony/symfony/blob/7.4/src/Symfony/Bundle/FrameworkBundle/Tests/Functional/app/AppKernel.php
  */
-final class TestKernel extends BaseKernel implements ExtensionInterface, ConfigurationInterface
+final class TestKernel extends BaseKernel implements CompilerPassInterface, ExtensionInterface, ConfigurationInterface
 {
     use MicroKernelTrait;
 
@@ -62,5 +63,18 @@ final class TestKernel extends BaseKernel implements ExtensionInterface, Configu
     public function getConfigTreeBuilder(): TreeBuilder
     {
         return new TreeBuilder('foo');
+    }
+
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+        $container->addCompilerPass($this);
+    }
+
+    public function process(ContainerBuilder $container): void
+    {
+        if ($container->hasAlias(\Sensiolabs\GotenbergBundle\GotenbergPdfInterface::class)) {
+            $container->getAlias(\Sensiolabs\GotenbergBundle\GotenbergPdfInterface::class)->setPublic(true);
+        }
     }
 }

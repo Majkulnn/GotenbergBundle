@@ -5,7 +5,6 @@ namespace Sensiolabs\GotenbergBundle\Builder\Behaviors;
 use Sensiolabs\GotenbergBundle\Builder\Attributes\NormalizeGotenbergPayload;
 use Sensiolabs\GotenbergBundle\Builder\Util\NormalizerFactory;
 use Symfony\Component\Mime\Part\DataPart;
-use Symfony\Component\Mime\Part\File;
 
 trait FilesOrderTrait
 {
@@ -40,7 +39,7 @@ trait FilesOrderTrait
         $this->filesNormalizer = static function (string $key, array $assets): \Generator {
             $index = 1;
             foreach ($assets as $path => $asset) {
-                yield ['files' => new DataPart(new File($asset), \sprintf('%06d-%s', $index++, basename($path)))];
+                yield ['files' => DataPart::fromPath($asset->getPathname(), \sprintf('%06d-%s', $index++, basename($path)))];
             }
         };
 

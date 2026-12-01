@@ -61,6 +61,14 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
         }
     }
 
+    public function reset(): void
+    {
+        $this->data = [];
+        $this->traceableGotenbergPdf->reset();
+        $this->traceableGotenbergScreenshot->reset();
+        $this->traceableGotenbergClient->reset();
+    }
+
     public function getName(): string
     {
         return 'sensiolabs_gotenberg';

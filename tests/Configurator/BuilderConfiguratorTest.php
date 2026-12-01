@@ -114,8 +114,8 @@ final class BuilderConfiguratorTest extends GotenbergBuilderTestCase
         $values = [];
         /** @var TextPart|DataPart $part */
         foreach ($this->client->getBody() as $part) {
-            if ($part->getName() === $name) {
-                $values[] = $part instanceof DataPart && null !== $part->getFilename() ? $part->getFilename() : $part->getBody();
+            if ($this->getFormDataName($part) === $name) {
+                $values[] = $part instanceof DataPart && null !== $this->getFormDataFilename($part) ? $this->getFormDataFilename($part) : $part->getBody();
             }
         }
 

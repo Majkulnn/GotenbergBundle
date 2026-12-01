@@ -9,10 +9,10 @@ A Symfony bundle for generating PDFs and screenshots through [Gotenberg](https:/
 | Component | Supported target |
 |---|---|
 | PHP | 8.1+ (including PHP 8.2) |
-| Symfony | 5.4 and 6.4; newer versions may work but are not the focus of this fork |
+| Symfony | 5.4 and 6.4 |
 | Gotenberg | 8.x |
 
-The Composer constraints have been adjusted for Symfony 5.4 and 6.4. This alone does not guarantee every integration is compatible; see [Known limitations](#known-limitations).
+The Composer constraints support Symfony 5.4 and 6.4. Other Symfony versions are outside this fork's compatibility targets; see [Known limitations](#known-limitations).
 
 ## Installation
 
@@ -112,8 +112,8 @@ The underlying bundle also provides builders for URL-based conversion, Markdown,
 
 ## Known limitations
 
-- The fork's primary compatibility targets are Symfony 5.4 and 6.4 on PHP 8.1+.
-- Composer dependency constraints have been widened; full runtime and integration coverage across both Symfony versions is still being established.
+- The fork's compatibility targets are Symfony 5.4 and 6.4 on PHP 8.1+.
+- PHPUnit and PHPStan have been validated on PHP 8.2 with Symfony 5.4 and 6.4.
 - The upstream Symfony Flex recipe and Docker Compose integration may not be available when installing this fork from the VCS branch. Configure the bundle and Gotenberg endpoint manually as shown above.
 
 Please include your PHP version, Symfony version, Gotenberg version, and a minimal reproduction when opening an issue.

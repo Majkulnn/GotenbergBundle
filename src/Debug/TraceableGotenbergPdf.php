@@ -308,4 +308,9 @@ final class TraceableGotenbergPdf implements GotenbergPdfInterface
     {
         return $this->builders;
     }
+
+    public function reset(): void
+    {
+        $this->builders = [];
+    }
 }

@@ -1,0 +1,14 @@
+includes:
+    - phpstan-6.4.dist.neon
+
+parameters:
+    ignoreErrors:
+        -
+            identifier: generics.notGeneric
+            count: 2
+            path: src/DataCollector/GotenbergDataCollector.php
+
+        -
+            identifier: missingType.iterableValue
+            count: 1
+            path: src/DataCollector/GotenbergDataCollector.php

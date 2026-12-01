@@ -172,7 +172,7 @@ class NormalizerFactory
             if ($value instanceof RenderedPart) {
                 yield ['files' => new DataPart($value->body, $value->type->value, 'text/html')];
             } else {
-                yield ['files' => new DataPart(self::openFile($value), $key)];
+                yield ['files' => DataPart::fromPath($value->getPathname(), $key)];
             }
         };
     }
@@ -211,19 +211,6 @@ class NormalizerFactory
     {
         /** @var \Closure(string, array<string, \SplFileInfo>): list<array{watermark: DataPart}> */
         return self::files('watermark');
-    }
-
-    /**
-     * @return resource
-     */
-    private static function openFile(\SplFileInfo $file)
-    {
-        $resource = fopen($file->getPathname(), 'r');
-        if (false === $resource) {
-            throw new \RuntimeException(\sprintf('Unable to open file "%s".', $file->getPathname()));
-        }
-
-        return $resource;
     }
 
     /**
@@ -311,7 +298,7 @@ class NormalizerFactory
                 }
 
                 if (isset($entry['file'])) {
-                    yield [$prefix => new DataPart(self::openFile($entry['file']), $entry['file']->getFilename())];
+                    yield [$prefix => DataPart::fromPath($entry['file']->getPathname(), $entry['file']->getFilename())];
                 }
             }
 
@@ -366,7 +353,7 @@ class NormalizerFactory
     {
         return static function (string $key, array $assets) use ($type) {
             foreach ($assets as $asset) {
-                yield [$type => new DataPart(self::openFile($asset), $asset->getFilename())];
+                yield [$type => DataPart::fromPath($asset->getPathname(), $asset->getFilename())];
             }
         };
     }

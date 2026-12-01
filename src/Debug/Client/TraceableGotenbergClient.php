@@ -42,4 +42,9 @@ final class TraceableGotenbergClient implements GotenbergClientInterface
     {
         return $this->payload;
     }
+
+    public function reset(): void
+    {
+        $this->payload = [];
+    }
 }

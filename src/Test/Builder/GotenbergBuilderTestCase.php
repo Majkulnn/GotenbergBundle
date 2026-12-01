@@ -7,9 +7,7 @@ use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
 use Sensiolabs\GotenbergBundle\Formatter\AssetBaseDirFormatter;
 use Sensiolabs\GotenbergBundle\Version\StaticVersionFetcher;
 use Symfony\Component\DependencyInjection\Container;
-use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Mime\Part\DataPart;
-use Symfony\Component\Mime\Part\File;
 use Symfony\Component\Mime\Part\TextPart;
 
 /**
@@ -81,9 +79,10 @@ abstract class GotenbergBuilderTestCase extends TestCase
 
         /** @var TextPart|DataPart $part */
         foreach ($this->client->getBody() as $part) {
-            $availableNames[] = $part->getName();
+            $partName = $this->getFormDataName($part);
+            $availableNames[] = $partName;
 
-            if ($part->getName() !== $name) {
+            if ($partName !== $name) {
                 continue;
             }
             $found = true;
@@ -112,14 +111,36 @@ abstract class GotenbergBuilderTestCase extends TestCase
                 continue;
             }
 
-            $body = \Closure::bind(static fn (DataPart $part) => $part->body, null, TextPart::class)($part);
-            if ($part->getName() === $name && $part->getContentType() === $contentType && $body instanceof File && $body->getPath() === Path::canonicalize($path)) {
+            if (
+                $this->getFormDataName($part) === $name
+                && $this->getFormDataContentType($part) === $contentType
+                && $part->getBody() === file_get_contents($path)
+            ) {
                 $this->addToAssertionCount(1);
 
                 return;
             }
         }
         $this->fail(\sprintf('No matching form data file found with name "%s", content type "%s" and path "%s".', $name, $contentType, $path));
+    }
+
+    protected function getFormDataName(TextPart|DataPart $part): string|null
+    {
+        $name = (new \ReflectionProperty(TextPart::class, 'name'))->getValue($part);
+
+        return \is_string($name) ? $name : null;
+    }
+
+    protected function getFormDataContentType(TextPart|DataPart $part): string
+    {
+        return $part->getMediaType().'/'.$part->getMediaSubtype();
+    }
+
+    protected function getFormDataFilename(DataPart $part): string|null
+    {
+        $filename = (new \ReflectionProperty(DataPart::class, 'filename'))->getValue($part);
+
+        return \is_string($filename) ? $filename : null;
     }
 
     protected function assertGotenbergHeader(string $name, mixed $value): void
@@ -143,11 +164,11 @@ abstract class GotenbergBuilderTestCase extends TestCase
     protected function assertContentFile(string $filename, string $contentType = 'text/html', string|null $expectedContent = null): void
     {
         foreach ($this->client->getBody() as $part) {
-            if (!$part instanceof DataPart || $part->getFilename() !== $filename) {
+            if (!$part instanceof DataPart || $this->getFormDataFilename($part) !== $filename) {
                 continue;
             }
 
-            self::assertSame($contentType, $part->getContentType());
+            self::assertSame($contentType, $this->getFormDataContentType($part));
             if (null !== $expectedContent) {
                 self::assertSame($expectedContent, $part->getBody());
             }

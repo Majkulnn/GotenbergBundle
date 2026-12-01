@@ -92,4 +92,9 @@ final class TraceableGotenbergScreenshot implements GotenbergScreenshotInterface
     {
         return $this->builders;
     }
+
+    public function reset(): void
+    {
+        $this->builders = [];
+    }
 }
