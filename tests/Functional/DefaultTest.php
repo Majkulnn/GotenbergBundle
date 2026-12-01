@@ -9,10 +9,11 @@ class DefaultTest extends AbstractGotenbergWebTestCase
 {
     public function testBundleDefault(): void
     {
-        $kernel = static::createKernel(['test_case' => 'Default']);
-        $kernel->boot();
+        static::bootKernel(['test_case' => 'Default']);
 
-        $builder = $kernel->getContainer()->get(GotenbergPdfInterface::class)->url();
+        /** @var GotenbergPdfInterface $gotenberg */
+        $gotenberg = static::getContainer()->get(GotenbergPdfInterface::class);
+        $builder = $gotenberg->url();
         $method = new \ReflectionMethod($builder, 'getRequestContext');
 
         self::assertInstanceOf(RequestContext::class, $method->invoke($builder));
